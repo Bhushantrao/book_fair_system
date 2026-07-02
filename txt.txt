@@ -1,0 +1,3 @@
+mongodb atlas :trao 
+backend:npm start
+frontend:start index.html

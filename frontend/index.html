@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Book Fair — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* small inline so you can copy/paste quickly */
+    body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;margin:0;padding:18px}
+    .wrap{max-width:1200px;margin:0 auto}
+    .hdr{display:flex;justify-content:space-between;align-items:center}
+    .cols{display:grid;grid-template-columns:1fr 1fr 420px;gap:12px;margin-top:14px}
+    .panel{background:white;padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(11,22,39,0.06)}
+    .block{margin-bottom:12px}
+    input, select{width:100%;padding:8px;margin-top:6px;border-radius:6px;border:1px solid #dfe7f0}
+    .row{display:flex;gap:8px}
+    .row input, .row select{flex:1}
+    button{padding:8px 10px;border-radius:6px;border:none;background:#2563eb;color:white;cursor:pointer}
+    .listArea{max-height:420px;overflow:auto}
+    .itemCard{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #f1f5f9}
+    .smallBtn{margin-left:6px;padding:6px;border-radius:6px;border:none}
+    .jsonPreview{background:#0b1220;color:#dbeafe;padding:10px;border-radius:6px;max-height:260px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <h1>📚 Book Fair Dashboard</h1>
+      <div>Backend: <code id="backendUrl">http://localhost:5000</code></div>
+    </header>
+
+    <main class="cols">
+      <section class="panel insert">
+        <h2>Insert</h2>
+
+        <div class="block">
+          <h3>Author</h3>
+          <input id="author_name" placeholder="Name" />
+          <input id="author_nationality" placeholder="Nationality (opt)" />
+          <button onclick="addAuthor()">Add Author</button>
+        </div>
+
+        <div class="block">
+          <h3>Publisher</h3>
+          <input id="publisher_name" placeholder="Name" />
+          <input id="publisher_country" placeholder="Country (opt)" />
+          <button onclick="addPublisher()">Add Publisher</button>
+        </div>
+
+        <div class="block">
+          <h3>Book</h3>
+          <input id="book_title" placeholder="Title" />
+          <div class="row">
+            <select id="book_author_select"></select>
+            <input id="book_author_text" placeholder="Or new author name" />
+          </div>
+          <div class="row">
+            <select id="book_publisher_select"></select>
+            <input id="book_publisher_text" placeholder="Or new publisher name" />
+          </div>
+          <input id="book_genre" placeholder="Genre" />
+          <div class="row">
+            <input id="book_price" placeholder="Price" type="number" />
+            <input id="book_rating" placeholder="Rating" type="number" step="0.1" />
+          </div>
+          <label><input id="book_signing" type="checkbox" /> Signing event</label>
+          <label><input id="book_interaction" type="checkbox" /> Reader interaction</label>
+          <button onclick="addBook()">Add Book</button>
+        </div>
+
+        <div class="block">
+          <h3>Panel</h3>
+          <input id="panel_name" placeholder="Panel Name" />
+          <input id="panel_authors" placeholder="Authors (comma-separated names or ids)" />
+          <small>Use author IDs (from Authors list) or names — both accepted.</small>
+          <div style="margin-top:8px">
+            <button onclick="addPanel()">Add Panel</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Workshop</h3>
+          <input id="workshop_name" placeholder="Workshop name" />
+          <input id="workshop_count" placeholder="Attendee count" type="number" />
+          <input id="workshop_authors" placeholder="Authors (comma-separated names or ids)" />
+          <button onclick="addWorkshop()">Add Workshop</button>
+        </div>
+
+        <div class="block">
+          <h3>Session</h3>
+          <select id="session_book_select"></select>
+          <input id="session_participants" placeholder="Participants" type="number" />
+          <input id="session_date" type="date" />
+          <select id="session_type"><option value="talk">talk</option><option value="panel">panel</option><option value="workshop">workshop</option></select>
+          <button onclick="addSession()">Add Session</button>
+        </div>
+
+        <div class="block">
+          <h3>Purchase</h3>
+          <input id="purchase_visitor" placeholder="Visitor name" />
+          <select id="purchase_book_select"></select>
+          <input id="purchase_amount" placeholder="Amount" type="number" />
+          <button onclick="addPurchase()">Add Purchase</button>
+        </div>
+      </section>
+
+      <section class="panel view">
+        <h2>View / Delete</h2>
+        <div style="margin-bottom:8px">
+          <button onclick="fetchAll('authors')">Authors</button>
+          <button onclick="fetchAll('publishers')">Publishers</button>
+          <button onclick="fetchAll('books')">Books</button>
+          <button onclick="fetchAll('workshops')">Workshops</button>
+          <button onclick="fetchAll('panels')">Panels</button>
+          <button onclick="fetchAll('sessions')">Sessions</button>
+          <button onclick="fetchAll('purchases')">Purchases</button>
+        </div>
+        <div id="listArea" class="listArea">Click a type above to load</div>
+
+        <h3>Selected JSON</h3>
+        <pre id="jsonPreview" class="jsonPreview">{}</pre>
+      </section>
+
+      <section class="panel queries">
+        <h2>Queries</h2>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+          <button onclick="runQuery(1)">1 Authors with books</button>
+          <button onclick="runQuery(2)">2 Publisher highest sales</button>
+          <button onclick="runQuery(3)">3 Visitors >5 sessions</button>
+          <button onclick="runQuery(4)">4 Total sales / publisher</button>
+          <button onclick="runQuery(5)">5 Workshops >50</button>
+          <button onclick="runQuery(6)">6 Most popular genre</button>
+          <button onclick="runQuery(7)">7 Authors in multiple workshops</button>
+          <button onclick="runQuery(8)">8 Panels ≥3 authors</button>
+          <button onclick="runQuery(9)">9 Visitors bought >2 publishers</button>
+          <button onclick="runQuery(10)">10 Avg rating / genre</button>
+          <button onclick="runQuery(11)">11 Sessions w/ interaction</button>
+          <button onclick="runQuery(12)">12 Sold but no signing</button>
+        </div>
+
+        <h3>Query Output (raw JSON)</h3>
+        <pre id="queryOutput" class="jsonPreview">Run a query</pre>
+      </section>
+    </main>
+
+    <footer style="text-align:center;margin-top:12px">Book Fair Dashboard — local demo</footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
